@@ -1,3 +1,45 @@
+<?php
+session_start();
+include "koneksi.php";
+
+$pesan = "";
+
+if (isset($_POST['buttonregister'])) {
+    $paramusername = $_POST['username'];
+    $paramname     = $_POST['name'];
+    $paramemail    = $_POST['email'];
+    $parampassword = $_POST['password'];
+    $paramnotelp   = $_POST['phone'];
+    $paramalamat   = $_POST['address'];
+    $paramkota     = $_POST['city'];
+
+    $cek = $conn->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
+    $cek->bind_param("ss", $paramusername, $paramemail);
+    $cek->execute();
+    $result = $cek->get_result();
+
+    if ($result->num_rows == 0) {
+        $stmt = $conn->prepare("
+            INSERT INTO users VALUES (0, ?, ?, ?, ?, ?, ?, ?, 'Aktif', NOW(), NOW())");
+        $stmt->bind_param(
+            "sssssss",
+            $paramusername,
+            $paramname,
+            $paramemail,
+            $parampassword,
+            $paramnotelp,
+            $paramalamat,
+            $paramkota
+        );
+        $stmt->execute();
+
+        $pesan = "Registrasi sukses.";
+    } else {
+        $pesan = "Username atau email sudah digunakan.";
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html class="no-js" lang="en">
   <head>
@@ -119,7 +161,7 @@
                     </div>
                   </div>
 
-                  <button type="submit" class="button radius-10 w-100 mt-2">
+                  <button type="submit" class="button radius-10 w-100 mt-2" name="buttonregister">
                     Daftar
                   </button>
 
