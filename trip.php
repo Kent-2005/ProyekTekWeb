@@ -63,59 +63,68 @@
         </div>
       </header>
 
-      <section id="trip" class="pt-100 pb-100">
-        <div class="container">
+      <?php
+        include 'koneksi.php';
 
-          <div class="d-flex justify-content-between align-items-center mb-4">
-              <h3 class="mb-0">Rekomendasi Jastip</h3>
-              <a href="newtrip.php" class="button radius-10">New Trip</a>
-          </div>
+        $sql = "SELECT id, destination, img, departure_date, return_date, status 
+                FROM perjalanan 
+                ORDER BY created_at DESC";
+        $result = $conn->query($sql);
+        ?>
 
-          <div class="row g-4">
+        <section id="trip" class="pt-100 pb-100">
+            <div class="container">
 
-            <div class="col-lg-3 col-md-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <img src="https://tse4.mm.bing.net/th/id/OIP.3AMBe2GzMDvyieknAtS5BAHaDt?pid=Api&P=0&h=180" class="card-img-top" style="height:200px;">
-                    <div class="card-body text-center">
-                        <h5 class="card-title mb-2">Singapore</h5>
-                        <a href="detail.php" class="button button-sm radius-10 w-100 mt-3">Detail</a>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">Rekomendasi Jastip</h3>
+                    <a href="newtrip.php" class="button radius-10">New Trip</a>
                 </div>
-            </div>
 
-            <div class="col-lg-3 col-md-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <img src="https://tse3.mm.bing.net/th/id/OIP.f8n4e1t3udFoQ1nFurR0AQHaE8?pid=Api&P=0&h=180" class="card-img-top" style="height:200px;">
-                    <div class="card-body text-center">
-                        <h5 class="card-title mb-2">Thailand</h5>
-                        <a href="detail.php" class="button button-sm radius-10 w-100 mt-3">Detail</a>
-                    </div>
+                <div class="row g-4">
+                    <?php if ($result && $result->num_rows > 0): ?>
+                        <?php while ($row = $result->fetch_assoc()): ?>
+                            <div class="col-lg-3 col-md-6">
+                                <div class="card shadow-sm border-0 h-100">
+                                    <img src="<?php echo htmlspecialchars($row['img']); ?>"
+                                        class="card-img-top"
+                                        style="height:200px; object-fit:cover;">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title mb-2">
+                                            <?php echo htmlspecialchars($row['destination']); ?>
+                                        </h5>
+
+                                        <p class="mb-1 small">
+                                            <?php echo date('d M Y', strtotime($row['departure_date'])); ?>
+                                            –
+                                            <?php echo date('d M Y', strtotime($row['return_date'])); ?>
+                                        </p>
+
+                                        <p class="mb-2 small">
+                                            Status:
+                                            <span class="badge bg-success">
+                                                <?php echo htmlspecialchars($row['status']); ?>
+                                            </span>
+                                        </p>
+
+                                        <a href="detail.php?id=<?php echo urlencode($row['id']); ?>"
+                                          class="button button-sm radius-10 w-100 mt-2">
+                                            Detail
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endwhile; ?>
+                    <?php else: ?>
+                        <div class="col-12">
+                            <p class="text-center mb-0">Belum ada perjalanan yang tersedia.</p>
+                        </div>
+                    <?php endif; ?>
                 </div>
-            </div>
 
-            <div class="col-lg-3 col-md-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <img src="https://tse2.mm.bing.net/th/id/OIP.U0oXOr9i8K5H6nuh1tTO0wHaE0?pid=Api&P=0&h=180" class="card-img-top" style="height:200px;">
-                    <div class="card-body text-center">
-                        <h5 class="card-title mb-2">Malaysia</h5>
-                        <a href="detail.php" class="button button-sm radius-10 w-100 mt-3">Detail</a>
-                    </div>
-                </div>
             </div>
+        </section>
 
-            <div class="col-lg-3 col-md-6">
-                <div class="card shadow-sm border-0 h-100">
-                    <img src="https://tse1.mm.bing.net/th/id/OIP.hYN4yeW_V0VMysp_jINbVAHaEK?pid=Api&P=0&h=180" class="card-img-top" style="height:200px;">
-                    <div class="card-body text-center">
-                        <h5 class="card-title mb-2">Korea</h5>
-                        <a href="detail.php" class="button button-sm radius-10 w-100 mt-3">Detail</a>
-                    </div>
-                </div>
-            </div>
 
-          </div>
-        </div>
-      </section>
 
     <a href="#" class="scroll-top"><i class="lni lni-chevron-up"></i></a>
 
