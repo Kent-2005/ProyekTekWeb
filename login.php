@@ -1,3 +1,35 @@
+<?php
+session_start();
+include "koneksi.php";
+
+$pesan = "";
+
+if (isset($_POST['btnsimpan'])) {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+
+    $stmt = $conn->prepare("SELECT * FROM users WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($result->num_rows == 1) {
+        $row = $result->fetch_assoc();
+
+        if ($password === $row['password']) {
+            $_SESSION['loginuser'] = $row;
+            header("Location: index.php");
+            exit();
+        } else {
+            $pesan = "Password salah.";
+        }
+    } else {
+        $pesan = "Username tidak ditemukan.";
+    }
+}
+?>
+
+
 <!DOCTYPE html>
 <html class="no-js" lang="en">
   <head>
@@ -32,7 +64,7 @@
     </div>
 
     <section id="login" class="hero-section-wrapper-2">
-z
+
       <div class="hero-section hero-style-2">
         <div class="container">
           <div class="row justify-content-center align-items-center">
@@ -42,12 +74,12 @@ z
 
                 <form action="" method="POST">
                   <div class="mb-3">
-                    <label class="form-label">Email</label>
+                    <label class="form-label">Username</label>
                     <input
-                      type="email"
-                      name="email"
+                      type="username"
+                      name="username"
                       class="form-control"
-                      placeholder="Masukkan email"
+                      placeholder="Masukkan username"
                       required
                     />
                   </div>
@@ -63,9 +95,9 @@ z
                     />
                   </div>
 
-                  <button type="submit" class="button radius-10 w-100 mt-2">
+                  <button type="submit" class="button radius-10 w-100 mt-2" name="btnsimpan" href="index.php">
                     Login
-                  </button>
+                  </button> 
 
                   <p class="text-center mt-3 mb-0">
                     Belum punya akun?
